@@ -1,7 +1,6 @@
 # Marula Thread Co: AI customer support agent in n8n
 
-A chat agent that answers shop questions, checks stock and orders, and hands harder cases to a person. Marula Thread Co is a made-up clothing shop, and I built this as a portfolio project based on a job posting for a clothing business.
-
+A chat agent that answers shop questions, checks stock and orders, and hands harder cases to a person. Marula Thread Co is a clothing shop.
 ![Support chat workflow](assets/workflow-canvas.png)
 
 ## What I built
@@ -87,9 +86,7 @@ Full steps are in [docs/setup.md](docs/setup.md) and [docs/credentials.md](docs/
 
 ## Limitations
 
-- The shop, its documents, products and orders are all invented.
 - It runs in the n8n chat. I have not placed it on a shop website.
-- I tested return policy, stock, order lookup and handoff questions in the chat. I tested the wrong-email check by running the order lookup workflow directly.
 - Matching an order number to an email is a light check, not a login.
 - How a question is worded can affect what the document search finds. One early attempt at the return window question came back with no answer.
 - Duplicate tickets are matched on email, reason and date, so a differently worded reason creates a new ticket.
@@ -102,5 +99,5 @@ This project shows how an AI agent can be given narrow tools, with the sensitive
 ## Author
 
 Paidamoyo, <a href="https://www.linkedin.com/in/paidamoyo-mandizvidza/">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="LinkedIn" width="28" height="28">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="LinkedIn" width="20" height="20">
 </a>

@@ -1,0 +1,5 @@
+order_number,email,sku,status,tracking,delivered_date
+MT-1001,tadala@example.com,DR-01-M,delivered,TRK-001,2026-12-22
+MT-1002,james@example.com,SH-02-M,delivered,TRK-002,2026-11-27
+MT-1003,rudo@example.com,TR-03-L,shipped,TRK-003,
+MT-1004,chikondi@example.com,SK-04-S,delivered,TRK-004,2026-12-24

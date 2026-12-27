@@ -1,0 +1,425 @@
+{
+  "name": "Marula 4 - Human handoff",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "contact_email"
+            },
+            {
+              "name": "reason"
+            },
+            {
+              "name": "summary"
+            }
+          ]
+        }
+      },
+      "id": "aa5308c3-193b-4d8c-9954-5895b667cfd3",
+      "name": "Handoff request",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = $input.first().json;\nconst key = (q.contact_email + '|' + q.reason).toLowerCase();\nlet h = 0;\nfor (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % 100000;\nreturn [{ json: { ...q, ticket_id: 'T-' + $now.toFormat('yyyyLLdd') + '-' + h } }];"
+      },
+      "id": "1a234899-5eb2-4718-b5a7-88072adf6b88",
+      "name": "Make ticket ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Handoffs"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ticket_id",
+              "lookupValue": "={{ $json.ticket_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87f554dd-2b17-4584-b3fc-4bd6c8923b2b",
+      "name": "Find ticket",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "YOUR_GOOGLESHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ticket_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "68aeec44-608b-4414-8d9a-0a17a5e42469"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1de48f6a-62de-4022-8b84-492203b479b8",
+      "name": "Already raised?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a",
+              "name": "ticket_id",
+              "value": "={{ $('Make ticket ID').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b",
+              "name": "result",
+              "value": "ticket raised, staff will reply by email within one business day",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ba0c3972-7055-43cb-9bbc-588e867bd4bd",
+      "name": "Return ticket number",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1584,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a",
+              "name": "ticket_id",
+              "value": "={{ $('Make ticket ID').first().json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "c",
+              "name": "contact_email",
+              "value": "={{ $('Make ticket ID').first().json.contact_email }}",
+              "type": "string"
+            },
+            {
+              "id": "d",
+              "name": "reason",
+              "value": "={{ $('Make ticket ID').first().json.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "e",
+              "name": "summary",
+              "value": "={{ $('Make ticket ID').first().json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "f",
+              "name": "status",
+              "value": "open",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1ef28cb-a499-46e5-8496-278aa4066d55",
+      "name": "Ticket fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Handoffs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $json.ticket_id }}",
+            "created_at": "={{ $json.created_at }}",
+            "contact_email": "={{ $json.contact_email }}",
+            "reason": "={{ $json.reason }}",
+            "summary": "={{ $json.summary }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1d6c45c0-9ddb-477d-9b77-a267b656d72a",
+      "name": "Save ticket",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        224
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "YOUR_GOOGLESHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_STAFF_EMAIL",
+        "subject": "={{ 'Support ticket ' + $('Make ticket ID').first().json.ticket_id + ': ' + $('Make ticket ID').first().json.reason }}",
+        "emailType": "text",
+        "message": "={{ 'Customer: ' + $('Make ticket ID').first().json.contact_email + '\\n\\n' + $('Make ticket ID').first().json.summary }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "70946551-c1bd-4b32-9f1f-bb6396c4c4ad",
+      "name": "Email staff",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1344,
+        224
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "YOUR_GMAIL_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Handoff request": {
+      "main": [
+        [
+          {
+            "node": "Make ticket ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make ticket ID": {
+      "main": [
+        [
+          {
+            "node": "Find ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find ticket": {
+      "main": [
+        [
+          {
+            "node": "Already raised?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already raised?": {
+      "main": [
+        [
+          {
+            "node": "Return ticket number",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ticket fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket fields": {
+      "main": [
+        [
+          {
+            "node": "Save ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save ticket": {
+      "main": [
+        [
+          {
+            "node": "Email staff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email staff": {
+      "main": [
+        [
+          {
+            "node": "Return ticket number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [
+    {
+      "id": "69a68c4d-dd38-4dab-b2ef-02bfa311f7c2",
+      "name": "Save and notify",
+      "nodeIds": [
+        "e1ef28cb-a499-46e5-8496-278aa4066d55",
+        "1d6c45c0-9ddb-477d-9b77-a267b656d72a",
+        "70946551-c1bd-4b32-9f1f-bb6396c4c4ad"
+      ],
+      "description": "Writes the new ticket to the Handoffs tab and emails staff"
+    }
+  ]
+}

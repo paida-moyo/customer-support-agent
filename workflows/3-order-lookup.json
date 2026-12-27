@@ -1,0 +1,161 @@
+{
+  "name": "Marula 3 - Order lookup",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "order_number"
+            },
+            {
+              "name": "email"
+            }
+          ]
+        }
+      },
+      "id": "6fd5a9c2-7e68-4780-a5c4-9ceb3f53cbca",
+      "name": "Order request",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Orders"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "order_number",
+              "lookupValue": "={{ String($json.order_number).trim().toUpperCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5913ae7f-2b40-4efb-8199-0d97952b81eb",
+      "name": "Get order",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "YOUR_GOOGLESHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Products"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "sku",
+              "lookupValue": "={{ $json.sku || 'none' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dfd26f20-4b25-447a-9aee-94e369ef8c18",
+      "name": "Get product",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "YOUR_GOOGLESHEETS_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Order request').first().json;\nconst order = $('Get order').first().json;\nconst product = $input.first().json;\nconst clean = v => String(v ?? '').trim().toLowerCase();\n\nif (!order.email || clean(order.email) !== clean(req.email)) {\n  return [{ json: { result: 'not_verified' } }];\n}\nconst days = Math.floor((Date.now() - Date.parse(order.delivered_date)) / 864e5);\nconst finalSale = clean(product.final_sale) === 'yes';\nlet canReturn = 'no';\nif (clean(order.status) === 'delivered' && !finalSale) {\n  canReturn = Number.isNaN(days) ? 'unknown' : days <= 14 ? 'yes' : 'no';\n}\nreturn [{ json: { result: 'verified', order_number: order.order_number,\n  status: order.status, item: ((product.name ?? order.sku) + ' ' + (product.size ?? '')).trim(),\n  tracking: order.tracking, delivered_date: order.delivered_date || null,\n  final_sale: finalSale, return_eligible: canReturn } }];"
+      },
+      "id": "385bc3aa-6577-44cd-9740-e4980f0df4e5",
+      "name": "Verify email and check return",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Order request": {
+      "main": [
+        [
+          {
+            "node": "Get order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get order": {
+      "main": [
+        [
+          {
+            "node": "Get product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get product": {
+      "main": [
+        [
+          {
+            "node": "Verify email and check return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodeGroups": []
+}

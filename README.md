@@ -101,4 +101,6 @@ This project shows how an AI agent can be given narrow tools, with the sensitive
 
 ## Author
 
-Paidamoyo, Clarity Desk. [github.com/paida-moyo](https://github.com/paida-moyo)
+Paidamoyo, <a href="https://www.linkedin.com/in/https://www.linkedin.com/in/paidamoyo-mandizvidza/">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="LinkedIn" width="32" height="32">
+</a>

@@ -98,6 +98,6 @@ This project shows how an AI agent can be given narrow tools, with the sensitive
 
 ## Author
 
-Paidamoyo, <a href="https://www.linkedin.com/in/paidamoyo-mandizvidza/">
+<a href="https://www.linkedin.com/in/paidamoyo-mandizvidza/">
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="LinkedIn" width="20" height="20">
-</a>
+</a> Paidamoyo
